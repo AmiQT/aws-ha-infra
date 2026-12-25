@@ -1,0 +1,13 @@
+# Optional remote state. Copy to backend.tf (git-ignored) and fill in.
+# Point this at an existing encrypted S3 bucket + DynamoDB lock table
+# (with versioning enabled on the bucket for state recovery).
+
+terraform {
+  backend "s3" {
+    bucket         = "<your-state-bucket>"
+    key            = "aws-ha-infra/terraform.tfstate"
+    region         = "ap-southeast-1"
+    dynamodb_table = "<your-lock-table>"
+    encrypt        = true
+  }
+}
