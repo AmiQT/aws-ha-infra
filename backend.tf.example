@@ -1,6 +1,8 @@
 # Optional remote state. Copy to backend.tf (git-ignored) and fill in.
 # Point this at an existing encrypted S3 bucket + DynamoDB lock table
 # (with versioning enabled on the bucket for state recovery).
+# On Terraform >= 1.10 you can use native S3 state locking by replacing
+# `dynamodb_table` with `use_lockfile = true`.
 
 terraform {
   backend "s3" {

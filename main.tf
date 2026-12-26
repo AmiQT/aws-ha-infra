@@ -69,6 +69,7 @@ module "compute" {
   desired_capacity       = var.asg_desired_capacity
   cpu_target_utilization = var.cpu_target_utilization
   acm_certificate_arn    = var.acm_certificate_arn
+  log_retention_days     = var.app_log_retention_days
 
   db_host       = module.database.address
   db_port       = module.database.port
@@ -83,6 +84,7 @@ module "observability" {
   source = "./modules/observability"
 
   name               = local.name
+  project            = var.project
   region             = var.region
   alert_email        = var.alert_email
   monthly_budget_usd = var.monthly_budget_usd

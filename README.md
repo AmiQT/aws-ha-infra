@@ -68,10 +68,10 @@ flowchart TD
 | **Network security** | Chained security groups (ALB → App → DB by SG reference) · no SSH/port 22 · isolated DB subnets · default SG locked down |
 | **Identity & secrets** | Least-privilege instance role (can read *only* its DB secret) · RDS-managed master password in Secrets Manager — never in code or state · IMDSv2 enforced |
 | **Data protection** | Encrypted EBS (gp3) & RDS storage · `rds.force_ssl` · 7-day automated backups + PITR · storage autoscaling · optional deletion protection |
-| **Observability** | CloudWatch alarms per tier → SNS · one-screen dashboard · VPC Flow Logs · CloudWatch Agent (memory/disk + app & cloud-init logs) · RDS slow-query logs |
+| **Observability** | CloudWatch alarms per tier → SNS (incl. EC2 memory & disk) · 8-widget dashboard (incl. RDS read/write latency) · VPC Flow Logs · Terraform-managed app & cloud-init Log Groups · CloudWatch Agent · RDS slow-query logs |
 | **Operations** | Shell access via **SSM Session Manager** · [runbooks](runbooks/) linked from every alarm description |
 | **FinOps** | AWS Budget (80% actual / 100% forecast) · S3 Gateway Endpoint to cut NAT data charges · cost toggles for NAT & Multi-AZ · `default_tags` for cost allocation |
-| **Delivery** | Modular Terraform · GitHub Actions: `fmt`, `validate`, `tflint`, enforced Trivy IaC scan, and zero-cost `terraform apply` integration test against official [AWS Emulator](https://github.com/aws/aws-emulator) |
+| **Delivery** | Modular Terraform with input validation guardrails · GitHub Actions: `fmt`, `validate`, `tflint`, enforced Trivy IaC scan, and zero-cost `terraform apply` integration test against official [AWS Emulator](https://github.com/aws/aws-emulator) |
 
 ---
 
@@ -101,12 +101,12 @@ aws-ha-infra/
 
 ## Local Playground (Zero-Cost AWS Emulator)
 
-Test the entire 61-resource Terraform lifecycle locally (**USD 0**, no AWS account required) using the official open-source [AWS Emulator](https://github.com/aws/aws-emulator) on Linux or Windows WSL2 with Docker:
+Test the entire 65-resource Terraform lifecycle locally (**USD 0**, no AWS account required) using the official open-source [AWS Emulator](https://github.com/aws/aws-emulator) on Linux or Windows WSL2 with Docker:
 
 ```bash
 make emu-up       # builds & starts aws-emulator locally on https://127.0.0.1:9297
 make emu-plan     # runs terraform plan against the local emulator
-make emu-apply    # provisions all 61 resources (VPC, ALB, ASG, RDS, Alarms, Budget) in-memory
+make emu-apply    # provisions all 65 resources (VPC, ALB, ASG, RDS, Log Groups, Alarms, Budget) in-memory
 make emu-destroy  # tears down emulated resources
 make emu-down     # stops the emulator container and clears temporary playground state
 ```

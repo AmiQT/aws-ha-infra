@@ -1,6 +1,6 @@
 # Runbook 03 — High CPU / scaling not keeping up
 
-**Alarm:** `aws-ha-dev-asg-cpu-saturated` (avg CPU > 85% for 10 min)
+**Alarms:** `aws-ha-dev-asg-cpu-saturated` (avg CPU > 85% for 10 min), `aws-ha-dev-asg-memory-high` (avg memory > 85% for 5 min)
 
 Target-tracking keeps CPU near `cpu_target_utilization` (default 50%). If this alarm fires, scaling has **failed or hit `max_size`**.
 
@@ -36,3 +36,10 @@ aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUCredit
   --start-time $(date -u -d '-3 hours' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 300 --statistics Minimum
 ```
 Balance near 0 → move to `t3.small`/`m7i` or enable unlimited credit mode.
+
+## 5. Memory pressure (`aws-ha-dev-asg-memory-high`)
+Check available RAM and top memory consumers via SSM:
+```bash
+aws ssm start-session --target <instance-id>
+free -m && ps aux --sort=-%mem | head -10
+```

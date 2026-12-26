@@ -38,6 +38,11 @@ output "dashboard_url" {
   value       = "https://${var.region}.console.aws.amazon.com/cloudwatch/home?region=${var.region}#dashboards:name=${module.observability.dashboard_name}"
 }
 
+output "app_log_group" {
+  description = "CloudWatch Log Group receiving application logs."
+  value       = module.compute.app_log_group_name
+}
+
 output "ssm_connect_hint" {
   description = "How to shell into an app instance without SSH."
   value       = "aws ec2 describe-instances --filters Name=tag:aws:autoscaling:groupName,Values=${module.compute.asg_name} Name=instance-state-name,Values=running --query 'Reservations[].Instances[].InstanceId' --output text  ->  aws ssm start-session --target <instance-id>"

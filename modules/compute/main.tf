@@ -58,6 +58,20 @@ resource "aws_iam_instance_profile" "app" {
 }
 
 # ---------------------------------------------------------------------------
+# CloudWatch Log Groups — managed by Terraform & scoped by environment so
+# logs never collide across envs or linger orphaned after destroy.
+# ---------------------------------------------------------------------------
+resource "aws_cloudwatch_log_group" "app" {
+  name              = "/${var.name}/app"
+  retention_in_days = var.log_retention_days
+}
+
+resource "aws_cloudwatch_log_group" "cloud_init" {
+  name              = "/${var.name}/cloud-init"
+  retention_in_days = var.log_retention_days
+}
+
+# ---------------------------------------------------------------------------
 # Launch Template
 # ---------------------------------------------------------------------------
 resource "aws_launch_template" "app" {
@@ -93,13 +107,15 @@ resource "aws_launch_template" "app" {
   }
 
   user_data = base64encode(templatefile("${path.module}/user-data.sh.tftpl", {
-    project       = var.project
-    region        = var.region
-    app_port      = var.app_port
-    db_host       = var.db_host
-    db_port       = var.db_port
-    db_name       = var.db_name
-    db_secret_arn = var.db_secret_arn
+    project              = var.project
+    region               = var.region
+    app_port             = var.app_port
+    db_host              = var.db_host
+    db_port              = var.db_port
+    db_name              = var.db_name
+    db_secret_arn        = var.db_secret_arn
+    app_log_group        = aws_cloudwatch_log_group.app.name
+    cloud_init_log_group = aws_cloudwatch_log_group.cloud_init.name
   }))
 
   tag_specifications {

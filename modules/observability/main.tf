@@ -116,6 +116,39 @@ resource "aws_cloudwatch_metric_alarm" "asg_cpu_high" {
   ok_actions          = local.alarm_actions
 }
 
+# Custom metrics published by the CloudWatch Agent (see user-data.sh.tftpl).
+resource "aws_cloudwatch_metric_alarm" "asg_memory_high" {
+  alarm_name          = "${var.name}-asg-memory-high"
+  alarm_description   = "ASG average memory utilization > 85% for 5 min. Runbook: runbooks/03-high-cpu-scaling.md"
+  namespace           = "${var.project}/App"
+  metric_name         = "mem_used_percent"
+  dimensions          = local.asg_dims
+  statistic           = "Average"
+  period              = 60
+  evaluation_periods  = 5
+  threshold           = 85
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "asg_disk_high" {
+  alarm_name          = "${var.name}-asg-disk-high"
+  alarm_description   = "Root volume disk usage > 85% on an app instance. Runbook: runbooks/01-unhealthy-targets.md"
+  namespace           = "${var.project}/App"
+  metric_name         = "disk_used_percent"
+  dimensions          = local.asg_dims
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 85
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+}
+
 # ---------------------------------------------------------------------------
 # Database / RDS
 # ---------------------------------------------------------------------------
@@ -248,6 +281,30 @@ resource "aws_cloudwatch_dashboard" "this" {
           metrics = [
             ["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", var.db_instance_id],
             [".", "FreeableMemory", ".", "."],
+          ]
+        }
+      },
+      {
+        type = "metric", x = 0, y = 18, width = 12, height = 6
+        properties = {
+          title  = "App memory & root disk utilization (%)"
+          region = var.region
+          period = 60
+          metrics = [
+            ["${var.project}/App", "mem_used_percent", "AutoScalingGroupName", var.asg_name, { stat = "Average" }],
+            [".", "disk_used_percent", ".", ".", { stat = "Maximum" }],
+          ]
+        }
+      },
+      {
+        type = "metric", x = 12, y = 18, width = 12, height = 6
+        properties = {
+          title  = "RDS read & write latency (seconds)"
+          region = var.region
+          period = 60
+          metrics = [
+            ["AWS/RDS", "ReadLatency", "DBInstanceIdentifier", var.db_instance_id, { stat = "Average" }],
+            [".", "WriteLatency", ".", ".", { stat = "Average" }],
           ]
         }
       },

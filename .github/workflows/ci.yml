@@ -43,7 +43,7 @@ jobs:
           exit-code: "1"
 
   emulator-test:
-    name: aws-emulator apply & destroy (61 resources)
+    name: aws-emulator apply & destroy (65 resources)
     runs-on: ubuntu-latest
     needs: terraform
     steps:

@@ -12,7 +12,7 @@
 - **503** → zero healthy targets. Go to [Runbook 01](01-unhealthy-targets.md).
 - **502** → target closed the connection or sent a malformed response. Check the app log for crashes/restarts:
   ```bash
-  aws logs tail /aws-ha/app --since 15m --follow
+  aws logs tail /aws-ha-dev/app --since 15m --follow
   ```
 - **504** → request took longer than the ALB `idle_timeout` (60s). Check `TargetResponseTime` p95 on the dashboard and DB latency ([Runbook 04](04-rds-connectivity-performance.md)).
 

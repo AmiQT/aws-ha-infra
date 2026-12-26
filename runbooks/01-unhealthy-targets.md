@@ -46,7 +46,14 @@ sudo tail -n 200 /var/log/cloud-init-output.log
 Common causes:
 - **`AccessDeniedException` on `secretsmanager:GetSecretValue`** → instance role policy doesn't match the secret ARN (see `modules/compute/main.tf` → `read-db-secret`).
 - **Timeout calling AWS APIs / dnf** → app subnet route table has no `0.0.0.0/0 → NAT`, or NAT Gateway is in a failed state.
-- Instance terminated before you could look? Logs are also in CloudWatch Logs group `/aws-ha/cloud-init` (if the agent started).
+- Instance terminated before you could look? Logs are also in CloudWatch Logs group `/aws-ha-dev/cloud-init` (if the agent started).
+
+## 5. Disk pressure (`aws-ha-dev-asg-disk-high`)
+If root volume usage exceeds 85%, check log growth or temp files via SSM:
+```bash
+aws ssm start-session --target <instance-id>
+df -h / && sudo du -sh /var/log/* | sort -hr | head -10
+```
 
 **Tip:** to stop the replace-loop while debugging, temporarily suspend health-check replacement:
 ```bash

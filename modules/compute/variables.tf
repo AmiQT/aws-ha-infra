@@ -73,3 +73,7 @@ variable "db_name" {
 variable "db_secret_arn" {
   type = string
 }
+
+variable "log_retention_days" {
+  type = number
+}
