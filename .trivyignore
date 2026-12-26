@@ -1,0 +1,13 @@
+# Intentional architectural trade-offs for this reference architecture:
+
+# Public internet-facing Application Load Balancer is the designated edge entry point.
+AWS-0053
+
+# Sandbox mode defaults to HTTP when acm_certificate_arn is empty; setting acm_certificate_arn switches port 80 to an HTTP_301 -> HTTPS redirect.
+AWS-0054
+
+# CloudWatch Alarms cannot publish to SNS topics encrypted with the default AWS-managed aws/sns KMS key (see modules/observability/main.tf).
+AWS-0095
+
+# Private app instances require outbound TCP 443 via NAT Gateway to reach AWS APIs (SSM, Secrets Manager, CloudWatch) and OS package repositories.
+AWS-0104

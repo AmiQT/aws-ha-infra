@@ -12,6 +12,7 @@
   <a href="#architecture">Architecture</a> ·
   <a href="#what-this-demonstrates">Features</a> ·
   <a href="#repository-layout">Layout</a> ·
+  <a href="#local-playground-zero-cost-aws-emulator">Local Playground</a> ·
   <a href="#deploy">Deploy</a> ·
   <a href="#cost--ha-toggles">Toggles</a> ·
   <a href="#failure-testing-try-these-after-deploy">Chaos Tests</a> ·
@@ -70,7 +71,7 @@ flowchart TD
 | **Observability** | CloudWatch alarms per tier → SNS · one-screen dashboard · VPC Flow Logs · CloudWatch Agent (memory/disk + app & cloud-init logs) · RDS slow-query logs |
 | **Operations** | Shell access via **SSM Session Manager** · [runbooks](runbooks/) linked from every alarm description |
 | **FinOps** | AWS Budget (80% actual / 100% forecast) · S3 Gateway Endpoint to cut NAT data charges · cost toggles for NAT & Multi-AZ · `default_tags` for cost allocation |
-| **Delivery** | Modular Terraform · GitHub Actions: `fmt`, `validate`, `tflint`, Trivy IaC scan |
+| **Delivery** | Modular Terraform · GitHub Actions: `fmt`, `validate`, `tflint`, enforced Trivy IaC scan, and zero-cost `terraform apply` integration test against official [AWS Emulator](https://github.com/aws/aws-emulator) |
 
 ---
 
@@ -88,11 +89,29 @@ aws-ha-infra/
 │   ├── database/               # RDS PostgreSQL, parameter group, subnet group
 │   └── observability/          # SNS, CloudWatch alarms, dashboard, AWS Budget
 ├── runbooks/                   # incident playbooks referenced by alarms
-├── .github/workflows/ci.yml    # fmt, validate, tflint, Trivy IaC scan
+├── .github/workflows/ci.yml    # fmt, validate, tflint, Trivy scan & AWS Emulator deploy test
 ├── .tflint.hcl                 # tflint Terraform & AWS ruleset config
+├── .trivyignore                # documented security scan exceptions
 ├── .editorconfig               # consistent editor formatting rules
 └── LICENSE                     # MIT License
 ```
+
+---
+
+## Local Playground (Zero-Cost AWS Emulator)
+
+Test the entire 61-resource Terraform lifecycle locally (**USD 0**, no AWS account required) using the official open-source [AWS Emulator](https://github.com/aws/aws-emulator) on Linux or Windows WSL2 with Docker:
+
+```bash
+make emu-up       # builds & starts aws-emulator locally on https://127.0.0.1:9297
+make emu-plan     # runs terraform plan against the local emulator
+make emu-apply    # provisions all 61 resources (VPC, ALB, ASG, RDS, Alarms, Budget) in-memory
+make emu-destroy  # tears down emulated resources
+make emu-down     # stops the emulator container and clears temporary playground state
+```
+
+> [!NOTE]
+> AWS Emulator emulates the AWS control-plane APIs in memory (validated in `us-west-2`), keeping playground state isolated under `~/.cache/tf-aws-ha-emulator` so your real `.terraform` directory and state remain untouched.
 
 ---
 

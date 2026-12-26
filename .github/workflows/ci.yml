@@ -35,9 +35,54 @@ jobs:
           tflint --recursive
 
       - name: Trivy IaC misconfiguration scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
           severity: HIGH,CRITICAL
-          exit-code: "0" # report-only; flip to "1" to block merges
+          exit-code: "1"
+
+  emulator-test:
+    name: aws-emulator apply & destroy (61 resources)
+    runs-on: ubuntu-latest
+    needs: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.8
+
+      - name: Install and start AWS Emulator
+        run: |
+          curl -fsSLo /tmp/aws-emulator.deb https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator_amd64.deb
+          sudo apt-get install -y /tmp/aws-emulator.deb
+          nohup aws-emulator -p 9297 --telemetry off >/tmp/aws-emulator.log 2>&1 &
+          for i in $(seq 30); do
+            if [ -f "$HOME/.aws/emulator/9297/ca.pem" ] && curl -sf --cacert "$HOME/.aws/emulator/9297/ca.pem" https://127.0.0.1:9297/__admin/health; then
+              echo ""
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/aws-emulator.log
+          exit 1
+
+      - name: terraform init (no backend)
+        run: terraform init -backend=false -input=false
+
+      - name: terraform apply & destroy against AWS Emulator
+        env:
+          AWS_ENDPOINT_URL: https://127.0.0.1:9297
+          AWS_EC2_METADATA_DISABLED: "true"
+          AWS_DISABLE_HOST_PREFIX_INJECTION: "true"
+          AWS_REGION: us-west-2
+          AWS_DEFAULT_REGION: us-west-2
+        run: |
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+          export AWS_SHARED_CREDENTIALS_FILE="$HOME/.aws/emulator/9297/emulator_credentials"
+          export AWS_CONFIG_FILE="$HOME/.aws/emulator/9297/config"
+          export AWS_CA_BUNDLE="$HOME/.aws/emulator/9297/ca.pem"
+          export SSL_CERT_FILE="$HOME/.aws/emulator/9297/ca.pem"
+          terraform apply -auto-approve -input=false -var="region=us-west-2"
+          terraform destroy -auto-approve -input=false -var="region=us-west-2"
