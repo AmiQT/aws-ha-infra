@@ -5,7 +5,7 @@
 ![CI](https://github.com/AmiQT/aws-ha-infra/actions/workflows/ci.yml/badge.svg)
 ![Terraform](https://img.shields.io/badge/Terraform-%E2%89%A5%201.6-7B42BC?logo=terraform&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-VPC%20%7C%20ALB%20%7C%20ASG%20%7C%20RDS-FF9900?logo=amazonaws&logoColor=white)
-![Security](https://img.shields.io/badge/Checks-tflint%20%7C%20Trivy-2088FF?logo=githubactions&logoColor=white)
+![Security](https://img.shields.io/badge/CI-tflint%20%7C%20Trivy%20%7C%20AWS%20Emulator-2088FF?logo=githubactions&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
 <p>
@@ -80,9 +80,10 @@ flowchart TD
 ```
 aws-ha-infra/
 ├── main.tf / variables.tf / outputs.tf / providers.tf / versions.tf
+├── Makefile                    # fmt, validate, plan/apply & zero-cost AWS Emulator targets
 ├── terraform.tfvars.example
 ├── backend.tf.example          # optional S3 + DynamoDB remote state
-├── modules/
+├── modules/                    # each module pins Terraform >= 1.6 & AWS provider ~> 5.80
 │   ├── network/                # VPC, subnets, IGW, NAT, routes, S3 endpoint, flow logs
 │   ├── security/               # ALB / App / DB security groups
 │   ├── compute/                # IAM role, launch template, ALB, ASG, scaling policy, user-data
@@ -179,6 +180,6 @@ App endpoints: `/` (instance + AZ info), `/health` (ALB liveness), `/ready` (che
 ---
 
 ## Author & License
-**AmiQT** — Cloud / Platform Engineer
+**AmiQT (Muhammad Noor Azami)** — Cloud / DevOps Engineer · [noorazami.me](https://www.noorazami.me)
 
 Licensed under the [MIT License](LICENSE).
